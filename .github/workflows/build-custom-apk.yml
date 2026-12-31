@@ -1,0 +1,57 @@
+name: 构建定制 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [work]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: 安装 Android 工具链
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;29.0.14206865" "cmake;3.22.1"
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c
+        with:
+          go-download-base-url: https://github.com/MetaCubeX/go/releases/download/build
+          go-version: '1.26'
+          cache-dependency-path: core/src/foss/golang/go.sum
+      - name: 应用项目自带的 Go 工具链补丁
+        run: |
+          cd "$(go env GOROOT)"
+          for patchfile in "$GITHUB_WORKSPACE"/.github/patch/*.patch; do
+            patch -p1 < "$patchfile"
+          done
+      - name: 运行所有单元测试
+        run: ./gradlew --no-daemon test
+      - name: 构建带调试签名的通用包和分架构包
+        run: ./gradlew --no-daemon :app:assembleAlphaDebug
+      - name: 上传通用安装包
+        uses: actions/upload-artifact@v7
+        with:
+          name: CMFA-universal
+          path: app/build/outputs/apk/alpha/debug/*-universal-*.apk
+          if-no-files-found: error
+      - name: 上传分架构安装包
+        uses: actions/upload-artifact@v7
+        with:
+          name: CMFA-by-ABI
+          path: |
+            app/build/outputs/apk/alpha/debug/*.apk
+            !app/build/outputs/apk/alpha/debug/*-universal-*.apk
+          if-no-files-found: error
