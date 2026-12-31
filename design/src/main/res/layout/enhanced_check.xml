@@ -1,0 +1,41 @@
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+    <data>
+        <variable name="surface" type="com.github.kr328.clash.design.ui.Surface" />
+    </data>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:paddingTop="@{surface.insets.top}" android:paddingBottom="@{surface.insets.bottom}"
+        android:paddingStart="@{surface.insets.start}" android:paddingEnd="@{surface.insets.end}">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:padding="24dp" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6"
+                    android:text="@string/en_panel" />
+                <Button style="@style/EnhancedButton" android:layout_width="wrap_content"
+                    android:id="@+id/back" android:text="@string/en_back" />
+            </LinearLayout>
+            <TextView style="@style/EnhancedBody" android:id="@+id/status" android:textStyle="bold" />
+            <androidx.appcompat.widget.SwitchCompat android:id="@+id/dns" android:text="@string/en_hijack"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
+            <androidx.appcompat.widget.SwitchCompat android:id="@+id/ipv6" android:text="@string/en_v6"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
+            <androidx.appcompat.widget.SwitchCompat android:id="@+id/bypass" android:text="@string/en_bypass"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
+            <TextView style="@style/EnhancedBody" android:text="@string/en_reconnect" />
+            <Button style="@style/EnhancedButton" android:id="@+id/overrideSettings" android:text="@string/en_override" />
+            <TextView style="@style/EnhancedTitle" android:text="@string/en_kill" />
+            <TextView style="@style/EnhancedBody" android:text="@string/en_guide" />
+            <Button style="@style/EnhancedButton" android:id="@+id/vpn" android:text="@string/en_vpn" />
+            <Button android:id="@+id/check" android:text="@string/en_check"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView style="@style/EnhancedBody" android:text="@string/en_note" />
+            <TextView style="@style/EnhancedTitle" android:id="@+id/v4Report" android:textIsSelectable="true" />
+            <TextView style="@style/EnhancedTitle" android:id="@+id/v6Report" android:textIsSelectable="true" />
+            <TextView style="@style/EnhancedTitle" android:id="@+id/dnsReport" />
+            <TextView style="@style/EnhancedBody" android:text="@string/en_browser" />
+            <Button style="@style/EnhancedButton" android:id="@+id/ipLeak" android:text="@string/en_ipleak" />
+            <Button style="@style/EnhancedButton" android:id="@+id/browserDns" android:text="@string/en_browser_dns" />
+        </LinearLayout>
+    </ScrollView>
+</layout>

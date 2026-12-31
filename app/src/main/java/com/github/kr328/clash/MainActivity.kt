@@ -4,59 +4,73 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.os.PersistableBundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.github.kr328.clash.common.constants.Intents
 import com.github.kr328.clash.common.util.intent
-import com.github.kr328.clash.common.util.ticker
+import com.github.kr328.clash.enhanced.Dashboard
 import com.github.kr328.clash.design.MainDesign
 import com.github.kr328.clash.design.ui.ToastDuration
 import com.github.kr328.clash.util.startClashService
 import com.github.kr328.clash.util.stopClashService
-import com.github.kr328.clash.util.withClash
 import com.github.kr328.clash.util.withProfile
 import com.github.kr328.clash.core.bridge.*
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
-import java.util.concurrent.TimeUnit
 import com.github.kr328.clash.design.R as DesignR
 
 class MainActivity : BaseActivity<MainDesign>() {
+    private lateinit var controller: Dashboard
+
+    override fun onStopped(cause: String?) {
+        if (::controller.isInitialized) controller.stop(cause != null)
+        events.trySend(Event.ClashStop)
+    }
+
+    override fun onStop() {
+        if (::controller.isInitialized) controller.pause()
+        super.onStop()
+    }
+
     override suspend fun main() {
         val design = MainDesign(this)
 
         setContentDesign(design)
 
-        design.fetch()
-
-        val ticker = ticker(TimeUnit.SECONDS.toMillis(1))
+        controller = Dashboard(this, design)
 
         while (isActive) {
             select<Unit> {
                 events.onReceive {
                     when (it) {
-                        Event.ActivityStart,
-                        Event.ServiceRecreated,
-                        Event.ClashStop, Event.ClashStart,
-                        Event.ProfileLoaded, Event.ProfileChanged -> design.fetch()
+                        Event.ActivityStop -> controller.pause()
+                        Event.ClashStart -> controller.starting()
+                        Event.ActivityStart, Event.ServiceRecreated, Event.ClashStop,
+                        Event.ProfileLoaded, Event.ProfileChanged ->
+                            if (activityStarted) controller.resume(clashRunning, it == Event.ProfileLoaded)
                         else -> Unit
                     }
                 }
                 design.requests.onReceive {
                     when (it) {
                         MainDesign.Request.ToggleStatus -> {
-                            if (clashRunning)
+                            if (clashRunning) {
                                 stopClashService()
-                            else
+                            } else try {
                                 design.startClash()
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                controller.stop(true)
+                                design.showToast(DesignR.string.en_failed, ToastDuration.Long)
+                            }
                         }
                         MainDesign.Request.OpenProxy ->
                             startActivity(ProxyActivity::class.intent)
@@ -79,36 +93,7 @@ class MainActivity : BaseActivity<MainDesign>() {
                             design.showAbout(queryAppVersionName())
                     }
                 }
-                if (clashRunning) {
-                    ticker.onReceive {
-                        design.fetchTraffic()
-                    }
-                }
             }
-        }
-    }
-
-    private suspend fun MainDesign.fetch() {
-        setClashRunning(clashRunning)
-
-        val state = withClash {
-            queryTunnelState()
-        }
-        val providers = withClash {
-            queryProviders()
-        }
-
-        setMode(state.mode)
-        setHasProviders(providers.isNotEmpty())
-
-        withProfile {
-            setProfileName(queryActive()?.name)
-        }
-    }
-
-    private suspend fun MainDesign.fetchTraffic() {
-        withClash {
-            setForwarded(queryTrafficTotal())
         }
     }
 
@@ -116,8 +101,8 @@ class MainActivity : BaseActivity<MainDesign>() {
         val active = withProfile { queryActive() }
 
         if (active == null || !active.imported) {
-            showToast(DesignR.string.no_profile_selected, ToastDuration.Long) {
-                setAction(DesignR.string.profiles) {
+            showToast(DesignR.string.en_select, ToastDuration.Long) {
+                setAction(DesignR.string.en_profile) {
                     startActivity(ProfilesActivity::class.intent)
                 }
             }
@@ -125,20 +110,12 @@ class MainActivity : BaseActivity<MainDesign>() {
             return
         }
 
-        val vpnRequest = startClashService()
-
-        try {
-            if (vpnRequest != null) {
-                val result = startActivityForResult(
-                    ActivityResultContracts.StartActivityForResult(),
-                    vpnRequest
-                )
-
-                if (result.resultCode == RESULT_OK)
-                    startClashService()
-            }
-        } catch (e: Exception) {
-            design?.showToast(DesignR.string.unable_to_start_vpn, ToastDuration.Long)
+        controller.starting()
+        val vpnRequest = startClashService() ?: return
+        val result = startActivityForResult(ActivityResultContracts.StartActivityForResult(), vpnRequest)
+        if (result.resultCode != RESULT_OK || startClashService() != null) {
+            controller.stop(false)
+            showToast(DesignR.string.en_failed, ToastDuration.Long)
         }
     }
 

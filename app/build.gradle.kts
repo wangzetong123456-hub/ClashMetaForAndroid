@@ -26,6 +26,11 @@ dependencies {
     implementation(libs.google.material)
     implementation(libs.quickie.bundled)
     implementation(libs.androidx.activity.ktx)
+    implementation("org.yaml:snakeyaml:2.3")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation(libs.kotlin.serialization.json)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1")
 }
 
 tasks.getByName("clean", type = Delete::class) {
@@ -61,6 +66,9 @@ afterEvaluate {
     val downloadGeoFilesTask = tasks["downloadGeoFiles"]
 
     tasks.forEach {
+        if (it.name.startsWith("merge") && it.name.endsWith("Assets")) {
+            it.mustRunAfter(downloadGeoFilesTask)
+        }
         if (it.name.startsWith("assemble")) {
             it.dependsOn(downloadGeoFilesTask)
         }

@@ -1,0 +1,57 @@
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <data />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_margin="3dp" app:cardCornerRadius="18dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="16dp">
+                <TextView style="@style/EnhancedTitle" android:text="@string/en_speed" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <TextView style="@style/EnhancedBody" android:id="@+id/upload"
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:textColor="@color/en_up" />
+                    <TextView style="@style/EnhancedBody" android:id="@+id/download"
+                        android:layout_width="0dp" android:layout_weight="1" android:gravity="end"
+                        android:textColor="@color/en_down" />
+                </LinearLayout>
+                <com.github.kr328.clash.design.enhanced.TrafficGraph
+                    android:id="@+id/graph" android:layout_width="match_parent"
+                    android:layout_marginTop="10dp" android:layout_height="74dp" />
+                <TextView style="@style/EnhancedBody" android:id="@+id/total" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button style="@style/EnhancedHalf" android:id="@+id/importClip" android:text="@string/en_clip" />
+            <Button style="@style/EnhancedHalf" android:id="@+id/protect" android:text="@string/en_panel" />
+        </LinearLayout>
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_margin="3dp" app:cardCornerRadius="18dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="16dp">
+                <TextView style="@style/EnhancedTitle" android:text="@string/en_route" />
+                <TextView style="@style/EnhancedBody" android:id="@+id/badge"
+                    android:textStyle="bold" android:text="@string/en_offline" />
+                <LinearLayout android:id="@+id/connected" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical"
+                    android:visibility="gone">
+                    <Button style="@style/EnhancedButton" android:id="@+id/group" />
+                    <TextView style="@style/EnhancedBody" android:id="@+id/network" />
+                    <TextView style="@style/EnhancedBody" android:id="@+id/route" />
+                    <TextView style="@style/EnhancedBody" android:id="@+id/exitInfo"
+                        android:textIsSelectable="true" android:textStyle="bold" />
+                    <TextView style="@style/EnhancedBody" android:text="@string/en_rule_note"
+                        android:textSize="12sp" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <Button style="@style/EnhancedHalf" android:id="@+id/switchNode" android:text="@string/en_switch" />
+                        <Button style="@style/EnhancedHalf" android:id="@+id/test" android:text="@string/en_test" />
+                    </LinearLayout>
+                    <Button style="@style/EnhancedButton" android:id="@+id/refresh" android:text="@string/en_refresh" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</layout>

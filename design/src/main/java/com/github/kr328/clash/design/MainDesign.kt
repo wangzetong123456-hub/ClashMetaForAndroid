@@ -4,7 +4,7 @@ import android.content.Context
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import com.github.kr328.clash.core.model.TunnelState
-import com.github.kr328.clash.core.util.trafficTotal
+import android.view.HapticFeedbackConstants
 import com.github.kr328.clash.design.databinding.DesignAboutBinding
 import com.github.kr328.clash.design.databinding.DesignMainBinding
 import com.github.kr328.clash.design.util.layoutInflater
@@ -37,25 +37,38 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         }
     }
 
-    suspend fun setClashRunning(running: Boolean) {
-        withContext(Dispatchers.Main) {
-            binding.clashRunning = running
-        }
+    val dashboard get() = binding.dashboard
+
+    enum class State(val title: Int, val detail: Int) {
+        Off(R.string.en_off, R.string.en_start),
+        Starting(R.string.en_starting, R.string.en_wait),
+        On(R.string.en_on, R.string.en_stop),
+        Error(R.string.en_error, R.string.en_retry)
     }
 
-    suspend fun setForwarded(value: Long) {
-        withContext(Dispatchers.Main) {
-            binding.forwarded = value.trafficTotal()
+    fun showState(state: State) {
+        binding.clashRunning = state == State.On
+        binding.connection.apply {
+            text = context.getString(state.title)
+            subtext = context.getString(state.detail)
+            isEnabled = state != State.Starting
+            val attr = when (state) {
+                State.On -> com.google.android.material.R.attr.colorPrimary
+                State.Error -> com.google.android.material.R.attr.colorError
+                State.Starting -> com.google.android.material.R.attr.colorSecondary
+                State.Off -> R.attr.colorClashStopped
+            }
+            setCardBackgroundColor(this@MainDesign.context.resolveThemedColor(attr))
         }
     }
 
     suspend fun setMode(mode: TunnelState.Mode) {
         withContext(Dispatchers.Main) {
             binding.mode = when (mode) {
-                TunnelState.Mode.Direct -> context.getString(R.string.direct_mode)
-                TunnelState.Mode.Global -> context.getString(R.string.global_mode)
-                TunnelState.Mode.Rule -> context.getString(R.string.rule_mode)
-                else -> context.getString(R.string.rule_mode)
+                TunnelState.Mode.Direct -> context.getString(R.string.en_direct)
+                TunnelState.Mode.Global -> context.getString(R.string.en_global)
+                TunnelState.Mode.Rule -> context.getString(R.string.en_rule)
+                else -> context.getString(R.string.en_rule)
             }
         }
     }
@@ -81,11 +94,12 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
     init {
         binding.self = this
 
-        binding.colorClashStarted = context.resolveThemedColor(com.google.android.material.R.attr.colorPrimary)
-        binding.colorClashStopped = context.resolveThemedColor(R.attr.colorClashStopped)
+        showState(State.Off)
     }
 
     fun request(request: Request) {
+        if (request == Request.ToggleStatus)
+            binding.connection.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
         requests.trySend(request)
     }
 }

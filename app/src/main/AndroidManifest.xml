@@ -45,6 +45,17 @@
             android:name="releaseCode"
             android:value="@integer/release_code" />
 
+        <receiver android:name=".enhanced.SessionReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="${applicationId}.intent.action.CLASH_STARTED" />
+                <action android:name="${applicationId}.intent.action.CLASH_REQUEST_STOP" />
+                <action android:name="${applicationId}.intent.action.CLASH_STOPPED" />
+                <action android:name="${applicationId}.intent.action.CLASH_RECREATED" />
+            </intent-filter>
+        </receiver>
+        <activity android:name=".enhanced.CheckActivity" android:exported="false"
+            android:label="@string/en_panel" />
+
         <activity
             android:name=".MainActivity"
             android:configChanges="uiMode"
